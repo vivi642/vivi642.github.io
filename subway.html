@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高铁城市文化身份证｜地方文化差异化识别与传播数字平台</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft Yahei", sans-serif;
+    }
+    :root {
+      --rail-blue: #0052cc;
+      --pop-color: #ff7d7d;
+      --local-color: #28a745;
+      --purple-btn: #6847d8;
+      --teal-btn: #009688;
+      --gray: #f5f5f5;
+      --text-dark: #222;
+      --mask-bg: rgba(0,0,0,0.75);
+    }
+    body {
+      background: #fff;
+      color: var(--text-dark);
+    }
+    /* 头部主题栏 */
+    .page-header {
+      background: var(--rail-blue);
+      color: white;
+      padding: 16px;
+      text-align: center;
+    }
+    .page-header h1 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+    .page-header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    /* 顶层四阶段导航 可点击切换 */
+    .stage-nav {
+      display: flex;
+      margin: 16px;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .stage-item {
+      flex-shrink: 0;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 16px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.2s;
+      border: 1px solid #ddd;
+    }
+    .stage-item.normal {
+      background: var(--gray);
+      color: #333;
+      border-color: #ddd;
+    }
+    .stage-item.active {
+      background: var(--rail-blue);
+      color: white;
+      border-color: var(--rail-blue);
+    }
+    /* 阶段标题描述框 */
+    .stage-desc-box {
+      margin: 0 16px 16px;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+    }
+    .stage-desc-box h2 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .stage-desc-box p {
+      font-size: 16px;
+      color: #444;
+    }
+    /* 双分区切换标签 */
+    .tab-wrap {
+      display: flex;
+      margin: 0 16px 16px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .tab-item {
+      flex: 1;
+      text-align: center;
+      padding: 14px 0;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      background: var(--gray);
+      transition: 0.2s;
+    }
+    .tab-item.pop {
+      background: #f1f1f1;
+      color: #333;
+    }
+    .tab-item.pop.active {
+      background: var(--pop-color);
+      color: white;
+    }
+    .tab-item.local {
+      background: #eef7ee;
+      color: #333;
+    }
+    .tab-item.local.active {
+      background: var(--local-color);
+      color: white;
+    }
+    /* 点位卡片容器 */
+    .content-box {
+      margin: 0 16px;
+      min-height: 420px;
+    }
+    .tab-content {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tab-content.show {
+      display: flex;
+    }
+    .card {
+      border: 1px solid #eee;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      cursor: pointer;
+      transition: 0.2s;
+      border-left: 8px solid transparent;
+    }
+    .card:hover {
+      transform: scale(1.005);
+      box-shadow: 0 4px 16px #e2e2e2;
+    }
+    .card-pop {
+      border-left-color: var(--pop-color);
+    }
+    .card-local {
+      border-left-color: var(--local-color);
+    }
+    .card-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      color: white;
+      flex-shrink: 0;
+    }
+    .pop-icon {background: var(--pop-color);}
+    .local-icon {background: var(--local-color);}
+    .card-text h3 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+    .card-text p {
+      font-size: 15px;
+      color: #555;
+      line-height: 1.6;
+    }
+    .voice-btn {
+      margin-left: auto;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--rail-blue);
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    /* 底部功能按钮区域 */
+    .footer-box {
+      margin: 30px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .footer-row {
+      display: flex;
+      gap: 12px;
+    }
+    .footer-btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .feedback-btn {background: var(--purple-btn);}
+    .print-btn {background: var(--rail-blue);}
+    .data-btn {background: var(--teal-btn);}
+    /* 全局弹窗遮罩层 */
+    .mask-layer {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--mask-bg);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .mask-layer.show {display: flex;}
+    .modal-box {
+      width: min(100%, 960px);
+      background: white;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 18px 24px;
+      background: var(--rail-blue);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .close-modal {font-size: 30px; cursor: pointer;}
+    .modal-body {
+      padding: 36px 28px;
+      text-align: center;
+      line-height: 1.9;
+    }
+    /* 点位弹窗配图框 */
+    .modal-img-box {
+      width: 100%;
+      height: 280px;
+      background: #e8f0fe;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+      color: var(--rail-blue);
+      font-size: 20px;
+    }
+    .modal-desc {
+      margin-top: 16px;
+      color: #333;
+      font-size: 16px;
+    }
+    /* 反馈弹窗输入框样式 */
+    .input-area {
+      width: 100%;
+      min-height: 160px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 14px;
+      margin: 20px 0;
+      font-size: 16px;
+    }
+    .submit-submit {
+      padding: 12px 28px;
+      background: var(--purple-btn);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    /* 数据看板模拟图表 */
+    .chart-box {
+      width: 100%;
+      height: 260px;
+      background: #f0f8f7;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+      color: var(--teal-btn);
+      font-size: 20px;
+    }
+    /* 打印手册预览框 */
+    .print-preview {
+      width: 100%;
+      height: 260px;
+      background: #f5f8fc;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+      color: var(--rail-blue);
+      font-size: 20px;
+    }
+    /* 车站大屏16:9横屏适配 */
+    @media screen and (min-width: 1400px) and (min-aspect-ratio:16/9) {
+      .page-header h1 {font-size: 32px;}
+      .page-header p {font-size: 22px;}
+      .stage-item {font-size: 22px; padding: 16px 26px;}
+      .stage-desc-box h2 {font-size: 30px;}
+      .stage-desc-box p {font-size: 20px;}
+      .tab-item {font-size: 26px; padding: 26px 0;}
+      .card {padding: 30px;}
+      .card-icon {width: 110px; height: 110px; font-size: 50px;}
+      .card-text h3 {font-size: 26px;}
+      .card-text p {font-size: 20px;}
+      .voice-btn, .footer-btn {font-size: 22px; padding: 18px 28px;}
+      .modal-body {font-size: 26px;}
+      .modal-img-box, .chart-box, .print-preview {height: 440px; font-size: 28px;}
+      .input-area {min-height: 240px; font-size: 22px;}
+    }
+  </style>
+</head>
+<body>
+  <!-- 头部主题 -->
+  <div class="page-header">
+    <h1>🚄 高铁城市文化身份证｜地方文化差异化识别与传播数字平台</h1>
+    <p>解决高铁时代城市形象趋同问题，挖掘城市文化基因，让每座城市被看见、被记住、被传播</p>
+  </div>
+
+  <!-- 四阶段导航（点击切换，每个阶段独立内容） -->
+  <div class="stage-nav">
+    <div class="stage-item active" data-stage="1">1.城市文化基因库</div>
+    <div class="stage-item normal" data-stage="2">2.文化身份系统设计</div>
+    <div class="stage-item normal" data-stage="3">3.高铁文化体验场景</div>
+    <div class="stage-item normal" data-stage="4">4.居民共创反馈优化</div>
+  </div>
+
+  <!-- 阶段描述文字（随切换变化） -->
+  <div class="stage-desc-box" id="stageDescBox">
+    <h2>阶段1：城市文化基因库 · 资源采集分类</h2>
+    <p>梳理本地历史、人文、民俗、物产四大类文化资源，完成数字化建档，作为全部文化身份证素材底层库。</p>
+  </div>
+
+  <!-- 双分层切换标签 -->
+  <div class="tab-wrap">
+    <div class="tab-item pop active" data-target="pop">大众通用城市名片（标准化商圈）</div>
+    <div class="tab-item local" data-target="local">本土专属文化身份证（独有基因资源）</div>
+  </div>
+
+  <!-- 文旅点位卡片容器，4套独立内容随阶段切换 -->
+  <div class="content-box">
+    <!-- ========== 阶段1 文化基因库内容 ========== -->
+    <div class="stage-group" data-sid="1">
+      <div class="tab-content pop show">
+        <div class="card card-pop" data-name="城市基础商业配套库" data-img="城市商圈实景档案图">
+          <div class="card-icon pop-icon">🏬</div>
+          <div class="card-text">
+            <h3>城市基础商业配套库</h3>
+            <p>标准化商圈资源入库，统一记录商圈规模、业态、客流数据，作为通用城市名片素材</p>
+          </div>
+          <button class="voice-btn">语音档案解读</button>
+        </div>
+        <div class="card card-pop" data-name="城市公共休闲空间档案" data-img="城市公园街区实拍档案">
+          <div class="card-icon pop-icon">🏞️</div>
+          <div class="card-text">
+            <h3>城市公共休闲空间档案</h3>
+            <p>高铁站直达通用休闲场景，统一建档录入城市基础文旅资源库</p>
+          </div>
+          <button class="voice-btn">语音档案解读</button>
+        </div>
+      </div>
+      <div class="tab-content local">
+        <div class="card card-local" data-name="百年原生老城街巷（历史文化基因）" data-img="古街巷全景档案实拍">
+          <div class="card-icon local-icon">🏡</div>
+          <div class="card-text">
+            <h3>百年原生老城街巷</h3>
+            <p>录入城市文化基因库，独有人文历史资源，专属高铁文化身份标识原始素材</p>
+          </div>
+          <button class="voice-btn">方言语音播报</button>
+        </div>
+        <div class="card card-local" data-name="非遗手工工坊集群（民俗文化基因）" data-img="非遗工坊工艺档案实拍">
+          <div class="card-icon local-icon">🎨</div>
+          <div class="card-text">
+            <h3>非遗手工工坊集群</h3>
+            <p>本地独有民俗技艺原始档案，完整收录技艺流程、手艺人资料</p>
+          </div>
+          <button class="voice-btn">方言语音播报</button>
+        </div>
+        <div class="card card-local" data-name="本地老字号饮食档案（饮食文化基因）" data-img="老字号美食史料实拍">
+          <div class="card-icon local-icon">🥢</div>
+          <div class="card-text">
+            <h3>本地老字号饮食档案</h3>
+            <p>地域专属饮食文化原始素材，完整记录百年风味传承脉络</p>
+          </div>
+          <button class="voice-btn">方言语音播报</button>
+        </div>
+        <div class="card card-local" data-name="地方农特产物产档案（物产文化基因）" data-img="本地农特产标本实拍">
+          <div class="card-icon local-icon">🍵</div>
+          <div class="card-text">
+            <h3>地方农特产品物产档案</h3>
+            <p>本土独有物产原始资源档案，产地、工艺、历史故事完整收录</p>
+          </div>
+          <button class="voice-btn">方言语音播报</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 阶段2 文化身份系统设计内容 ========== -->
+    <div class="stage-group" data-sid="2" style="display:none;">
+      <div class="tab-content pop show">
+        <div class="card card-pop" data-name="标准化商圈VI视觉模板" data-img="通用商圈视觉设计稿">
+          <div class="card-icon pop-icon">🖼️</div>
+          <div class="card-text">
+            <h3>标准化商圈VI视觉模板</h3>
+            <p>通用城市名片统一视觉体系，适配全城市连锁商圈宣传物料设计</p>
+          </div>
+          <button class="voice-btn">设计说明播报</button>
+        </div>
+        <div class="card card-pop" data-name="通用休闲街区宣传文案库" data-img="标准化宣传文案排版稿">
+          <div class="card-icon pop-icon">📝</div>
+          <div class="card-text">
+            <h3>通用休闲街区宣传文案库</h3>
+            <p>标准化通用叙事文案，适用于短途旅客快速打卡宣传</p>
+          </div>
+          <button class="voice-btn">设计说明播报</button>
+        </div>
+      </div>
+      <div class="tab-content local">
+        <div class="card card-local" data-name="老城街巷专属IP视觉系统" data-img="古街巷专属IP设计图">
+          <div class="card-icon local-icon">🏮</div>
+          <div class="card-text">
+            <h3>老城街巷专属IP视觉系统</h3>
+            <p>基于历史基因库设计城市独有人文IP、专属色彩与图形识别VI</p>
+          </div>
+          <button class="voice-btn">方言文化解说</button>
+        </div>
+        <div class="card card-local" data-name="非遗技艺专属文创设计库" data-img="非遗文创产品设计稿">
+          <div class="card-icon local-icon">🧶</div>
+          <div class="card-text">
+            <h3>非遗技艺专属文创设计库</h3>
+            <p>提取本地民俗基因，开发独有文创产品、宣传视觉物料</p>
+          </div>
+          <button class="voice-btn">方言文化解说</button>
+        </div>
+        <div class="card card-local" data-name="本土饮食&物产专属叙事文案" data-img="地域特色文化叙事稿">
+          <div class="card-icon local-icon">🍶</div>
+          <div class="card-text">
+            <h3>本土饮食&物产专属叙事文案</h3>
+            <p>专属地域文化故事文案，差异化叙事区分其他城市文旅宣传</p>
+          </div>
+          <button class="voice-btn">方言文化解说</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 阶段3 高铁文化体验场景内容 ========== -->
+    <div class="stage-group" data-sid="3" style="display:none;">
+      <div class="tab-content pop show">
+        <div class="card card-pop" data-name="车站通用商圈导视大屏模块" data-img="标准化商圈大屏效果图">
+          <div class="card-icon pop-icon">📺</div>
+          <div class="card-text">
+            <h3>车站通用商圈导视大屏模块</h3>
+            <p>高铁站大屏标准化通用游览场景展示模块，适配商务快速客流</p>
+          </div>
+          <button class="voice-btn">场景介绍播报</button>
+        </div>
+        <div class="card card-pop" data-name="短途打卡纸质简易导览单" data-img="通用打卡导览单设计图">
+          <div class="card-icon pop-icon">📄</div>
+          <div class="card-text">
+            <h3>短途打卡纸质简易导览单</h3>
+            <p>标准化通用商圈打卡纸质手册，快速满足短时出行游客需求</p>
+          </div>
+          <button class="voice-btn">场景介绍播报</button>
+        </div>
+      </div>
+      <div class="tab-content local">
+        <div class="card card-local" data-name="老城街巷3D全景大屏漫游场景" data-img="古街巷3D漫游大屏效果图">
+          <div class="card-icon local-icon">🗺️</div>
+          <div class="card-text">
+            <h3>老城街巷3D全景大屏漫游场景</h3>
+            <p>高铁站大屏沉浸式三维漫游，展示独有的原生街巷文化空间</p>
+          </div>
+          <button class="voice-btn">方言沉浸式播报</button>
+        </div>
+        <div class="card card-local" data-name="非遗线下体验展厅场景" data-img="站内非遗展厅实景效果图">
+          <div class="card-icon local-icon">🏺</div>
+          <div class="card-text">
+            <h3>非遗线下体验展厅场景</h3>
+            <p>站内实体模块化展厅，旅客可现场观摩、体验本地独有民俗技艺</p>
+          </div>
+          <button class="voice-btn">方言沉浸式播报</button>
+        </div>
+        <div class="card card-local" data-name="本土美食物产线下体验专区" data-img="站内特产体验区效果图">
+          <div class="card-icon local-icon">🍜</div>
+          <div class="card-text">
+            <h3>本土美食物产线下体验专区</h3>
+            <p>高铁站线下实体体验空间，直观展示城市饮食、物产文化身份证</p>
+          </div>
+          <button class="voice-btn">方言沉浸式播报</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 阶段4 居民共创反馈优化内容 ========== -->
+    <div class="stage-group" data-sid="4" style="display:none;">
+      <div class="tab-content pop show">
+        <div class="card card-pop" data-name="通用商圈游客满意度收集模块" data-img="商圈游客反馈问卷界面">
+          <div class="card-icon pop-icon">📊</div>
+          <div class="card-text">
+            <h3>通用商圈游客满意度收集模块</h3>
+            <p>标准化商圈体验反馈收集，用于迭代大众通用城市名片内容</p>
+          </div>
+          <button class="voice-btn">反馈说明播报</button>
+        </div>
+        <div class="card card-pop" data-name="标准化宣传物料迭代面板" data-img="通用宣传素材更新面板">
+          <div class="card-icon pop-icon">🔄</div>
+          <div class="card-text">
+            <h3>标准化宣传物料迭代面板</h3>
+            <p>根据游客反馈自动调整通用商圈视觉、文案宣传素材</p>
+          </div>
+          <button class="voice-btn">反馈说明播报</button>
+        </div>
+      </div>
+      <div class="tab-content local">
+        <div class="card card-local" data-name="居民本土文化线索投稿通道" data-img="居民文化投稿界面效果图">
+          <div class="card-icon local-icon">✍️</div>
+          <div class="card-text">
+            <h3>居民本土文化线索投稿通道</h3>
+            <p>本地居民可提交老故事、老物件、民俗线索，补充完善城市文化基因库</p>
+          </div>
+          <button class="voice-btn">共创功能解说</button>
+        </div>
+        <div class="card card-local" data-name="本土文旅体验反馈优化面板" data-img="特色文旅反馈数据面板">
+          <div class="card-icon local-icon">📈</div>
+          <div class="card-text">
+            <h3>本土文旅体验反馈优化面板</h3>
+            <p>收集旅客、居民对本土文化场景的评价，迭代3D漫游、线下展厅内容</p>
+          </div>
+          <button class="voice-btn">共创功能解说</button>
+        </div>
+        <div class="card card-local" data-name="文化基因库动态更新引擎" data-img="资源库自动更新后台界面">
+          <div class="card-icon local-icon">🗄️</div>
+          <div class="card-text">
+            <h3>文化基因库动态更新引擎</h3>
+            <p>整合居民共创反馈、游客浏览数据，持续迭代完善城市专属文化身份证资源</p>
+          </div>
+          <button class="voice-btn">共创功能解说</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部3个可交互功能按钮 -->
+  <div class="footer-box">
+    <div class="footer-row">
+      <button class="footer-btn feedback-btn" id="feedbackBtn">居民文化共创·反馈提交</button>
+      <button class="footer-btn print-btn" id="printBtn">打印纸质《城市高铁文化身份证》手册</button>
+    </div>
+    <div class="footer-row">
+      <button class="footer-btn data-btn" id="dataBtn">文化传播数据看板（成功指标可视化）</button>
+    </div>
+  </div>
+
+  <!-- 弹窗1：点位3D景观+配图弹窗 -->
+  <div class="mask-layer" id="modalMask">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="modalTitle">高铁城市文化身份证 · 三维文化景观导览</span>
+        <span class="close-modal" id="closeBtn">×</span>
+      </div>
+      <div class="modal-body">
+        <div class="modal-img-box" id="modalImgText">【点位实景/3D立体导图配图】</div>
+        🗺️ 三维文化基因空间导图交互区
+        <div class="modal-desc" id="modalImgDesc">
+          基于城市文化基因库搭建三维漫游场景，整合历史、民俗、物产资源；<br>
+          作为高铁站沉浸式数字体验载体，提升高铁旅客本地文化认知度与满意度；<br>
+          收集游客浏览数据持续迭代内容，形成「政企引导+社会参与」长效运行反馈闭环。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗2：居民共创反馈输入弹窗（可输入文字） -->
+  <div class="mask-layer" id="feedbackMask">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>居民文化共创反馈提交面板</span>
+        <span class="close-modal" id="closeFeedback">×</span>
+      </div>
+      <div class="modal-body">
+        <p>请输入本地文化故事、文旅优化建议、特色文化线索，提交后将录入城市文化基因库迭代更新</p>
+        <textarea class="input-area" placeholder="在此输入你的文化反馈内容、本地民俗故事、老街区记忆..."></textarea>
+        <button class="submit-submit">提交共创反馈至文化基因库</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗3：打印纸质手册预览弹窗 -->
+  <div class="mask-layer" id="printMask">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>《城市高铁文化身份证》纸质手册预览</span>
+        <span class="close-modal" id="closePrint">×</span>
+      </div>
+      <div class="modal-body">
+        <div class="print-preview">📖 纸质手册完整预览（含文化基因图谱、3D导览简图、本土文旅路线）</div>
+        <p>手册包含四阶段完整城市文化资源、大众商圈与本土文化身份证双线游览路线，可前往车站服务台打印领取</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗4：数据看板弹窗（成功指标可视化图表） -->
+  <div class="mask-layer" id="dataMask">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>文化传播数据看板｜四大成功指标可视化</span>
+        <span class="close-modal" id="closeData">×</span>
+      </div>
+      <div class="modal-body">
+        <div class="chart-box">📊 可视化图表区：1.城市辨识度 2.高铁游客认知满意度 3.文化文旅消费增长 4.居民文化参与度</div>
+        <p>实时统计线上网页浏览、线下场景体验、居民共创投稿数据，作为系统迭代评估依据</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 全局变量
+    const stageTabs = document.querySelectorAll('.stage-item');
+    const stageGroups = document.querySelectorAll('.stage-group');
+    const stageDescBox = document.getElementById('stageDescBox');
+    const tabMain = document.querySelectorAll('.tab-item');
+    const mask = document.getElementById('modalMask');
+    const feedbackMask = document.getElementById('feedbackMask');
+    const printMask = document.getElementById('printMask');
+    const dataMask = document.getElementById('dataMask');
+    const closeBtn = document.getElementById('closeBtn');
+    const closeFeedback = document.getElementById('closeFeedback');
+    const closePrint = document.getElementById('closePrint');
+    const closeData = document.getElementById('closeData');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalImgText = document.getElementById('modalImgText');
+
+    // 每个阶段对应的标题描述文本
+    const stageTextMap = {
+      1: {
+        title: "阶段1：城市文化基因库 · 资源采集分类",
+        desc: "梳理本地历史、人文、民俗、物产四大类文化资源，完成数字化建档，作为全部文化身份证素材底层库。"
+      },
+      2: {
+        title: "阶段2：文化身份系统设计 · IP与视觉VI",
+        desc: "基于基因库资源设计城市专属文化IP、色彩视觉识别系统，标准化输出文化叙事图文素材。"
+      },
+      3: {
+        title: "阶段3：高铁文化体验场景 · 线上线下融合",
+        desc: "高铁站大屏数字导视、车厢语音、纸质手册、3D全景漫游，多渠道沉浸式文化展示落地。"
+      },
+      4: {
+        title: "阶段4：居民共创反馈优化 · 长效迭代闭环",
+        desc: "开放居民投稿、游客反馈通道，收集使用数据持续更新文化内容，提升居民文化认同感。"
+      }
+    };
+
+    // 1. 顶部四阶段切换逻辑（切换独立卡片内容+标题描述）
+    stageTabs.forEach(tab => {
+      tab.addEventListener('click', ()=>{
+        // 重置导航样式
+        stageTabs.forEach(t=>{
+          t.classList.remove('active');
+          t.classList.add('normal');
+        })
+        tab.classList.remove('normal');
+        tab.classList.add('active');
+        const targetSid = tab.dataset.stage;
+        // 更新阶段标题文字
+        const textData = stageTextMap[targetSid];
+        stageDescBox.innerHTML = `<h2>${textData.title}</h2><p>${textData.desc}</p>`;
+        // 隐藏全部阶段内容，只显示当前选中阶段
+        stageGroups.forEach(group=>group.style.display = 'none');
+        document.querySelector(`.stage-group[data-sid="${targetSid}"]`).style.display = 'block';
+        // 重置双分区标签默认激活本土分区
+        tabMain[0].classList.remove('active');
+        tabMain[1].classList.add('active');
+        const activeGroup = document.querySelector(`.stage-group[data-sid="${targetSid}"]`);
+        const allTabsInGroup = activeGroup.querySelectorAll('.tab-content');
+        allTabsInGroup.forEach(c=>c.classList.remove('show'));
+        activeGroup.querySelector('.tab-content.local').classList.add('show');
+      })
+    })
+
+    // 2. 双分区标签切换（每个阶段内部独立切换大众/本土卡片）
+    tabMain.forEach(tab=>{
+      tab.addEventListener('click',()=>{
+        const activeGroup = Array.from(stageGroups).find(g=>g.style.display !== 'none');
+        const tabsInGroup = activeGroup.querySelectorAll('.tab-content');
+        tabsInGroup.forEach(c=>c.classList.remove('show'));
+        const target = tab.dataset.target;
+        activeGroup.querySelector(`.tab-content.${target}`).classList.add('show');
+        tabMain.forEach(t=>t.classList.remove('active'));
+        tab.classList.add('active');
+      })
+    })
+
+    // 3. 语音按钮单独触发，不弹窗
+    const voiceBtns = document.querySelectorAll('.voice-btn');
+    voiceBtns.forEach(btn => {
+      btn.addEventListener('click', e=>{
+        e.stopPropagation();
+        const name = btn.parentElement.querySelector('h3').innerText;
+        alert(`【文化身份证语音播报】正在播放：${name} 完整解读`);
+      })
+    })
+
+    // 4. 卡片点击弹出3D配图弹窗
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+      card.addEventListener('click', ()=>{
+        const name = card.dataset.name;
+        const imgText = card.dataset.img;
+        modalTitle.innerText = `高铁城市文化身份证 · ${name} 三维文化基因导览`;
+        modalImgText.innerText = `【${imgText} / 3D立体景观导图预览】`;
+        mask.classList.add('show');
+      })
+    })
+    // 关闭点位弹窗
+    closeBtn.addEventListener('click', ()=>mask.classList.remove('show'));
+    mask.addEventListener('click', e=>{if(e.target===mask) mask.classList.remove('show')})
+
+    // 5. 底部按钮：居民共创反馈弹窗（可输入文字）
+    document.getElementById('feedbackBtn').addEventListener('click', ()=>{
+      feedbackMask.classList.add('show');
+    })
+    closeFeedback.addEventListener('click', ()=>feedbackMask.classList.remove('show'));
+    feedbackMask.addEventListener('click', e=>{if(e.target===feedbackMask) feedbackMask.classList.remove('show')})
+    document.querySelector('.submit-submit').addEventListener('click',()=>{
+      alert('反馈提交成功！内容将录入城市文化基因库用于迭代优化本土文化身份证资源');
+      feedbackMask.classList.remove('show');
+    })
+
+    // 6. 打印手册预览弹窗
+    document.getElementById('printBtn').addEventListener('click', ()=>{
+      printMask.classList.add('show');
+    })
+    closePrint.addEventListener('click', ()=>printMask.classList.remove('show'));
+    printMask.addEventListener('click', e=>{if(e.target===printMask) printMask.classList.remove('show')})
+
+    // 7. 数据看板弹窗（成功指标图表）
+    document.getElementById('dataBtn').addEventListener('click', ()=>{
+      dataMask.classList.add('show');
+    })
+    closeData.addEventListener('click', ()=>dataMask.classList.remove('show'));
+    dataMask.addEventListener('click', e=>{if(e.target===dataMask) dataMask.classList.remove('show')})
+  </script>
+</body>
+</html>
